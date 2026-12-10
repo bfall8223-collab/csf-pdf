@@ -29,6 +29,9 @@ module.exports = async function conversationPdf(b, p, OUT) {
       practice: svc ? svc.textContent.trim() : '', practiceUrl: svc ? svc.href : '',
       contact: contact ? contact.href : location.origin + '/contact/', origin: location.origin,
       book: !!q('.csf-book-interview-body'),
+      // guest identity written by the CSF Company Pages plugin (0.8.64+) for the Downloads cover; the PDF cover uses the same name and role (Dec 10 2026)
+      guestName: ((q('.csf-report-hero__media') || { getAttribute: () => '' }).getAttribute('data-csf-guest-name') || '').trim(),
+      guestRole: ((q('.csf-report-hero__media') || { getAttribute: () => '' }).getAttribute('data-csf-guest-role') || '').trim(),
       fonts: (() => { const o = []; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } const base = sh.href || location.href; for (const r of rules) { if (r.type === 5) o.push(r.cssText.replace(/url\((['"]?)([^'")]+)\1\)/g, (m, qq, u) => 'url("' + new URL(u, base).href + '")')); } } return o.join('\n'); })()
     };
     if (out.book) {
@@ -90,6 +93,9 @@ module.exports = async function conversationPdf(b, p, OUT) {
   // real book title from "ABOUT THE BOOK": "<Title: Subtitle> was written by ..."
   // Executive Conversation cover shows the guest's name ("A Conversation with Walter D. Woods" -> "Walter D. Woods")
   let coverTitle = d.title.replace(/^\s*a\s+conversation\s+with\s+/i, '').trim();
+  // Dec 10 2026: same as the Downloads cover: guest name (not the headline) with the guest title and company under it
+  const useGuest = !d.book && !!d.guestName;
+  if (useGuest) coverTitle = d.guestName;
   if (d.book) {
     const ab = (d.cols || []).find(c => /about the book/i.test(c.h));
     const txt = ab ? ab.body.join(' ').replace(/<[^>]+>/g, '') : '';
@@ -97,6 +103,21 @@ module.exports = async function conversationPdf(b, p, OUT) {
     coverTitle = (m ? m[1].trim() : (d.part || d.title)).split(':')[0].trim();
   }
 
+  // Dec 10 2026: fonts are embedded as data URLs; loaded from the site the cross-origin request can fail and the PDF fell back to Times/Arial
+  {
+    const keep = (d.fonts || '').split('\n').filter(r => /font-family:\s*"?(Tiempos Headline|Tiempos Text|Helvetica Now|CSF Now Light)/i.test(r));
+    let css = keep.join('\n');
+    const urls = [...new Set([...css.matchAll(/url\("([^"]+)"\)/g)].map(m => m[1]).filter(u => !u.startsWith('data:')))];
+    for (const u of urls) {
+      try {
+        const r = await p.request.get(u, { timeout: 60000 });
+        if (!r.ok()) continue;
+        const ct = /woff2/i.test(u) ? 'font/woff2' : /woff/i.test(u) ? 'font/woff' : /otf/i.test(u) ? 'font/otf' : 'font/ttf';
+        css = css.split('"' + u + '"').join('"data:' + ct + ';base64,' + (await r.body()).toString('base64') + '"');
+      } catch (e) {}
+    }
+    d.fonts = css;
+  }
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const BLUE = '#071D46';
   const base = d.fonts + `
@@ -117,12 +138,13 @@ body{font-family:"Helvetica Now","Helvetica Neue",Helvetica,Arial,sans-serif;col
 @page{size:8.5in 11in;margin:0}
 html,body{background:${coverBg};overflow:hidden}
 .pg{width:8.5in;height:11in;background:${coverBg};position:relative;overflow:hidden}
-.img{position:absolute;left:50%;bottom:${d.book ? px(-4) : '0'};width:${d.book ? '126%' : (coverTitle.length > 48 ? '100%' : '110%')};max-width:none;height:auto;transform:translateX(-50%);display:block}
+.img{position:absolute;left:50%;bottom:${d.book ? px(-4) : '0'};width:${d.book ? '126%' : (useGuest || coverTitle.length <= 48 ? '110%' : '100%')};max-width:none;height:auto;transform:translateX(-50%);display:block}
 .txt{position:absolute;left:${px(18)};right:${px(18)};top:${px(16)}}
 .brand{font-family:"Helvetica Now","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;font-size:${px(8.5)};letter-spacing:.02em;color:rgba(255,255,255,.72);text-align:center}
-.t{font-family:"Tiempos Headline",Georgia,serif;font-weight:600;font-size:${px(coverTitle.length > 48 ? 17 : coverTitle.length > 40 ? 20 : 24)};line-height:1.04;color:#fff;margin-top:${px(16)}}
+.t{font-family:"Tiempos Headline",Georgia,serif;font-weight:600;font-size:${px(useGuest ? 24 : coverTitle.length > 48 ? 17 : coverTitle.length > 40 ? 20 : 24)};line-height:1.04;color:#fff;margin-top:${px(16)}}
+.role{font-family:"CSF Now Light","Helvetica Now","Helvetica Neue",Arial,sans-serif;font-weight:300;font-size:${px(9)};line-height:1.4;color:rgba(255,255,255,.82);margin-top:${px(8)}}
 .kind{font-family:"Helvetica Now","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:${px(9.5)};color:#5FB4FF;margin-top:${px(11)}}
-</style></head><body><div class="pg">${hero ? `<img class="img" src="${hero}">` : ''}<div class="txt"><div class="brand">City Shift Finance</div><div class="t">${esc(coverTitle)}</div>${d.book ? '' : '<div class="kind">Executive Conversation</div>'}</div></div><script>(function(){var t=document.querySelector('.t'),f=parseFloat(getComputedStyle(t).fontSize);t.style.whiteSpace='nowrap';var w=t.parentNode.clientWidth;if(t.scrollWidth>w&&t.textContent.split(' ').length<4){while(t.scrollWidth>w&&f>40){f-=2;t.style.fontSize=f+'px';}}t.style.whiteSpace='';})();</script></body></html>`;
+</style></head><body><div class="pg">${hero ? `<img class="img" src="${hero}">` : ''}<div class="txt"><div class="brand">City Shift Finance</div><div class="t">${esc(coverTitle)}</div>${useGuest && d.guestRole ? `<div class="role">${esc(d.guestRole)}</div>` : ''}${d.book ? '' : '<div class="kind">Executive Conversation</div>'}</div></div><script>(function(){var t=document.querySelector('.t'),f=parseFloat(getComputedStyle(t).fontSize);t.style.whiteSpace='nowrap';var w=t.parentNode.clientWidth;if(t.scrollWidth>w&&t.textContent.split(' ').length<4){while(t.scrollWidth>w&&f>40){f-=2;t.style.fontSize=f+'px';}}t.style.whiteSpace='';})();</script></body></html>`;
 
   // ---------- body ----------
   const btn = `<a class="btn" href="${esc(d.contact)}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="5.5" width="18" height="13"/><path d="M3 6l9 7 9-7"/></svg>Connect with us</a>`;
@@ -161,7 +183,7 @@ a{color:inherit;text-decoration:none}
 </style></head><body>${inner}</body></html>`;
 
   const pg = await b.newPage();
-  await pg.setContent(coverHtml, { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready);
+  await pg.setContent(coverHtml, { waitUntil: 'load' }); await pg.evaluate(async () => { await Promise.all(['600 40px "Tiempos Headline"', '500 20px "Helvetica Now"', '700 20px "Helvetica Now"', '300 20px "CSF Now Light"'].map(f => document.fonts.load(f).catch(() => {}))); await document.fonts.ready; });
   const coverPdf = await pg.pdf({ width: '8.5in', height: '11in', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } });
   await pg.setContent(bodyHtml, { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready);
   const tag = d.practice ? `<div style="width:100%;height:100%;position:relative;-webkit-print-color-adjust:exact"><div style="position:absolute;top:0;right:.55in;font-family:Helvetica,Arial,sans-serif;font-size:8px;font-weight:700;letter-spacing:.14em;color:#3AADFA;border:1px solid #3AADFA;border-top:none;padding:7px 10px;text-transform:uppercase">${esc(d.practice)}</div></div>` : '<div></div>';
