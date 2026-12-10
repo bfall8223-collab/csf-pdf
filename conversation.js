@@ -184,6 +184,16 @@ a{color:inherit;text-decoration:none}
 
   const pg = await b.newPage();
   await pg.setContent(coverHtml, { waitUntil: 'load' }); await pg.evaluate(async () => { await Promise.all(['600 40px "Tiempos Headline"', '500 20px "Helvetica Now"', '700 20px "Helvetica Now"', '300 20px "CSF Now Light"'].map(f => document.fonts.load(f).catch(() => {}))); await document.fonts.ready; });
+  // Dec 10 2026: the text never sits on the photo: if the photo's top is above the label (plus a gap), the photo is scaled down
+  // (still anchored at the bottom, centred) until it clears it. The background is the photo's own edge colour, so it blends.
+  await pg.evaluate(async () => {
+    const img = document.querySelector('.img'), tx = document.querySelector('.txt');
+    if (!img || !tx) return;
+    try { await img.decode(); } catch (e) {}
+    const gap = 0.35 * 96;
+    let w = parseFloat(img.style.width || getComputedStyle(img).width) / document.querySelector('.pg').clientWidth * 100;
+    while (img.getBoundingClientRect().top < tx.getBoundingClientRect().bottom + gap && w > 50) { w -= 1; img.style.width = w + '%'; }
+  });
   const coverPdf = await pg.pdf({ width: '8.5in', height: '11in', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } });
   await pg.setContent(bodyHtml, { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready);
   const tag = d.practice ? `<div style="width:100%;height:100%;position:relative;-webkit-print-color-adjust:exact"><div style="position:absolute;top:0;right:.55in;font-family:Helvetica,Arial,sans-serif;font-size:8px;font-weight:700;letter-spacing:.14em;color:#3AADFA;border:1px solid #3AADFA;border-top:none;padding:7px 10px;text-transform:uppercase">${esc(d.practice)}</div></div>` : '<div></div>';
