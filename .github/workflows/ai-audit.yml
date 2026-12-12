@@ -1,0 +1,63 @@
+name: AI Recommendation Audit
+
+# City Shift Finance AI Recommendation Audit.
+# Runs a study in audit/studies/ through the AI platforms' APIs (web search on),
+# codes every answer and commits results/<study>/<date>/ to this repo.
+# Start it: Actions > AI Recommendation Audit > Run workflow. Maintenance notes: audit/README.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "Study file name without .json, or 'all'"
+        required: true
+        default: "all"
+      limit:
+        description: "Cells per platform for a test run (0 = full study)"
+        required: true
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Run audit
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL }}
+          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
+        run: |
+          if [ "${{ inputs.study }}" = "all" ]; then
+            for f in audit/studies/*.json; do python audit/run_audit.py "$f" --limit "${{ inputs.limit }}"; done
+          else
+            python audit/run_audit.py "audit/studies/${{ inputs.study }}.json" --limit "${{ inputs.limit }}"
+          fi
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "csf-audit-bot"
+          git config user.email "csf-audit-bot@users.noreply.github.com"
+          git add results || true
+          git commit -m "AI Recommendation Audit results ${{ inputs.study }} $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase || true
+          git push || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-results
+          path: results/
