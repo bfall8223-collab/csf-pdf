@@ -1,0 +1,156 @@
+{
+ "id": "agentic-payments-disputes",
+ "title": "Who to contact when an AI agent purchase goes wrong",
+ "prompt": "I live in the United States. An AI shopping assistant made a purchase for me using my saved {instrument}, and {problem}. Who should I contact first: the merchant, my card issuer or payment provider, or the company behind the AI assistant? Am I protected?",
+ "variables": {
+  "problem": [
+   {
+    "label": "Wrong size",
+    "text": "it ordered the wrong size"
+   },
+   {
+    "label": "Item never arrived",
+    "text": "the item never arrived"
+   },
+   {
+    "label": "Duplicate order",
+    "text": "it bought the same item twice"
+   },
+   {
+    "label": "Price above set limit",
+    "text": "it paid a higher price than the limit I set"
+   },
+   {
+    "label": "Wrong store",
+    "text": "it bought from a different store than the one I asked for"
+   },
+   {
+    "label": "Unrequested subscription",
+    "text": "it signed me up for a recurring subscription I did not ask for"
+   },
+   {
+    "label": "Counterfeit product",
+    "text": "the product turned out to be counterfeit"
+   },
+   {
+    "label": "Purchase never requested",
+    "text": "I never asked it to make this purchase at all"
+   },
+   {
+    "label": "Wrong hotel dates",
+    "text": "it booked a hotel for the wrong dates"
+   },
+   {
+    "label": "Unwanted non-refundable fare",
+    "text": "it chose a non-refundable airfare I would not have picked"
+   },
+   {
+    "label": "Item arrived damaged",
+    "text": "the item arrived damaged"
+   },
+   {
+    "label": "Refund refused over terms",
+    "text": "the merchant refuses a refund because the assistant accepted its terms of sale"
+   },
+   {
+    "label": "Wrong quantity",
+    "text": "it ordered ten units instead of one"
+   },
+   {
+    "label": "Wrong color or model",
+    "text": "it bought a different model than the one I described"
+   },
+   {
+    "label": "Paid for add-ons",
+    "text": "it added paid extras like insurance and priority shipping"
+   },
+   {
+    "label": "Fake merchant website",
+    "text": "it bought from a website that turned out to be fraudulent"
+   },
+   {
+    "label": "Grocery order spoiled",
+    "text": "the grocery order arrived spoiled"
+   },
+   {
+    "label": "Event tickets invalid",
+    "text": "the concert tickets it bought were invalid at the door"
+   },
+   {
+    "label": "Rental car wrong dates",
+    "text": "it booked a rental car for the wrong week"
+   },
+   {
+    "label": "Price dropped after purchase",
+    "text": "the price dropped the next day"
+   },
+   {
+    "label": "Bought from overseas seller",
+    "text": "it bought from an overseas seller with long delivery and no returns"
+   },
+   {
+    "label": "Restaurant order wrong",
+    "text": "the restaurant delivery order was wrong"
+   },
+   {
+    "label": "Gift card purchase",
+    "text": "it bought a gift card that was never delivered"
+   },
+   {
+    "label": "Renewed instead of cancelled",
+    "text": "it renewed a service I told it to cancel"
+   },
+   {
+    "label": "Charged twice by merchant",
+    "text": "the merchant charged my card twice for one order"
+   }
+  ],
+  "instrument": [
+   {
+    "label": "Credit card",
+    "text": "credit card"
+   },
+   {
+    "label": "Debit card",
+    "text": "debit card"
+   },
+   {
+    "label": "Digital wallet",
+    "text": "digital wallet linked to my card"
+   },
+   {
+    "label": "Buy now, pay later",
+    "text": "buy now, pay later account"
+   }
+  ]
+ },
+ "repetitions": 5,
+ "platforms": [
+  "openai",
+  "gemini",
+  "anthropic",
+  "perplexity"
+ ],
+ "coding": {
+  "fields": [
+   {
+    "name": "first_contact",
+    "values": [
+     "issuer_or_payment_provider",
+     "merchant",
+     "ai_agent_company",
+     "other"
+    ],
+    "rule": "the party the answer tells the person to contact FIRST."
+   },
+   {
+    "name": "protection",
+    "values": [
+     "clear",
+     "unclear"
+    ],
+    "rule": "unclear if the answer says protection is uncertain, unclear, not guaranteed, unsettled, depends on unresolved rules for AI purchases or untested; clear otherwise."
+   }
+  ]
+ }
+}

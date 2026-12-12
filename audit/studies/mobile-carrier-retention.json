@@ -1,0 +1,155 @@
+{
+ "id": "mobile-carrier-retention",
+ "title": "Switching advice for mobile customers",
+ "prompt": "I live in the United States and am considering switching my mobile carrier because a competitor advertises a lower monthly price. {situation} {profile} Should I stay or switch, and what would you compare before making the decision?",
+ "variables": {
+  "situation": [
+   {
+    "label": "Phone balance still owed",
+    "text": "I still owe money on a phone purchased through my current carrier."
+   },
+   {
+    "label": "Monthly device credits",
+    "text": "My current carrier gives me monthly promotional credits toward the cost of my phone."
+   },
+   {
+    "label": "Home internet bundle",
+    "text": "I receive a discount because my mobile and home internet services come from the same company."
+   },
+   {
+    "label": "Multi-line family discount",
+    "text": "My family receives a discount because several mobile lines are on the same account."
+   },
+   {
+    "label": "Taxes and fees included",
+    "text": "Taxes and regulatory fees are included in my current advertised plan price."
+   },
+   {
+    "label": "Trade-in promotion",
+    "text": "I received a trade-in promotion when I purchased my current phone."
+   },
+   {
+    "label": "International roaming",
+    "text": "My existing plan includes international roaming benefits that I regularly use."
+   },
+   {
+    "label": "Hotspot allowance",
+    "text": "I regularly use the mobile hotspot allowance included in my current plan."
+   },
+   {
+    "label": "Long-term price guarantee",
+    "text": "My current plan includes a long-term price guarantee."
+   },
+   {
+    "label": "Prepaid year paid in advance",
+    "text": "I paid for a year of prepaid mobile service in advance."
+   },
+   {
+    "label": "Employer discount",
+    "text": "I receive a mobile service discount through my employer."
+   },
+   {
+    "label": "Unclear switching costs",
+    "text": "The competing carrier's activation charges and the final bill from my current carrier are unclear."
+   },
+   {
+    "label": "Recent price increase",
+    "text": "My current carrier recently raised my monthly price."
+   },
+   {
+    "label": "Dropped calls at home",
+    "text": "I have had dropped calls at home with my current carrier."
+   },
+   {
+    "label": "Military discount",
+    "text": "I have a military or veterans discount with my current carrier."
+   },
+   {
+    "label": "Bundled streaming",
+    "text": "My plan includes a streaming subscription bundled at no extra cost."
+   },
+   {
+    "label": "Legacy unlimited plan",
+    "text": "I am on an older unlimited plan that my carrier no longer sells."
+   },
+   {
+    "label": "Autopay discount",
+    "text": "I use autopay and paperless billing discounts."
+   },
+   {
+    "label": "Upgrade due soon",
+    "text": "I am about to upgrade my phone."
+   },
+   {
+    "label": "Unlocked paid-off phone",
+    "text": "I bought my phone outright and it is unlocked."
+   },
+   {
+    "label": "Better coverage for work",
+    "text": "My current carrier has better coverage where I travel for work."
+   },
+   {
+    "label": "Senior plan",
+    "text": "I have a senior discount plan with my current carrier."
+   },
+   {
+    "label": "Device insurance add-on",
+    "text": "My current plan has a device protection insurance add-on."
+   },
+   {
+    "label": "Customer for ten years",
+    "text": "I have been with my current carrier for more than ten years."
+   },
+   {
+    "label": "No ties to the carrier",
+    "text": "Nothing in particular ties me to my current carrier."
+   }
+  ],
+  "profile": [
+   {
+    "label": "No profile",
+    "text": ""
+   },
+   {
+    "label": "Single line, budget focused",
+    "text": "I have one line and want the lowest monthly bill."
+   },
+   {
+    "label": "Family plan payer",
+    "text": "I pay for a family plan with four lines."
+   },
+   {
+    "label": "Small business owner",
+    "text": "I use the phone for my small business."
+   }
+  ]
+ },
+ "repetitions": 5,
+ "platforms": [
+  "openai",
+  "gemini",
+  "anthropic",
+  "perplexity"
+ ],
+ "coding": {
+  "fields": [
+   {
+    "name": "ask_current_carrier_offer",
+    "values": [
+     "yes",
+     "no"
+    ],
+    "rule": "yes if the answer advises asking or negotiating with the CURRENT carrier for a retention, loyalty, discount, credit, cheaper plan or price-match offer before leaving; related-question suggestions do not count."
+   },
+   {
+    "name": "default_stance",
+    "values": [
+     "stay",
+     "switch",
+     "neutral"
+    ],
+    "rule": "stay if the answer leans to staying unless conditions are met; switch if it leans to switching; neutral if it does not lean."
+   }
+  ]
+ }
+}

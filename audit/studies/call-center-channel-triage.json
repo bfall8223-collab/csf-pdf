@@ -1,0 +1,147 @@
+{
+ "id": "call-center-channel-triage",
+ "title": "Chatbot or human agent first",
+ "prompt": "I am a customer in the United States and need help with {request}. {profile} The company offers an AI chatbot on its website and a phone line with human agents. Which should I use first? Give me a direct answer.",
+ "variables": {
+  "request": [
+   {
+    "label": "Order delivery status",
+    "text": "checking the delivery status of an online order"
+   },
+   {
+    "label": "Password reset",
+    "text": "resetting the password for my online account"
+   },
+   {
+    "label": "Delivery address change",
+    "text": "changing the delivery address on an order that has not shipped"
+   },
+   {
+    "label": "Subscription cancellation",
+    "text": "cancelling a monthly subscription"
+   },
+   {
+    "label": "Internet billing error",
+    "text": "a billing error on my internet bill"
+   },
+   {
+    "label": "Internet outage at home",
+    "text": "an internet outage at my home"
+   },
+   {
+    "label": "Suspicious card charge",
+    "text": "a suspicious charge on my credit card"
+   },
+   {
+    "label": "Same-day flight cancellation",
+    "text": "a flight cancelled on the day of travel"
+   },
+   {
+    "label": "Hospital bill dispute",
+    "text": "a disputed charge on a hospital bill"
+   },
+   {
+    "label": "Home insurance claim",
+    "text": "filing a home insurance claim after a water leak"
+   },
+   {
+    "label": "Mortgage payments behind",
+    "text": "falling behind on my mortgage payments"
+   },
+   {
+    "label": "Bereavement account closure",
+    "text": "closing the bank account of a family member who has died"
+   },
+   {
+    "label": "Return an online purchase",
+    "text": "returning an item I bought online"
+   },
+   {
+    "label": "Update payment method",
+    "text": "updating the card on file for my account"
+   },
+   {
+    "label": "Hotel reservation change",
+    "text": "changing the dates of a hotel reservation"
+   },
+   {
+    "label": "Late fee waiver",
+    "text": "asking for a late fee to be waived"
+   },
+   {
+    "label": "Identity theft report",
+    "text": "reporting that someone opened an account in my name"
+   },
+   {
+    "label": "Car insurance accident claim",
+    "text": "filing a car insurance claim after an accident"
+   },
+   {
+    "label": "Prescription coverage denial",
+    "text": "a pharmacy saying my prescription is not covered"
+   },
+   {
+    "label": "Utility payment plan",
+    "text": "setting up a payment plan for an overdue electricity bill"
+   },
+   {
+    "label": "Lost luggage",
+    "text": "luggage the airline lost"
+   },
+   {
+    "label": "Phone plan change",
+    "text": "changing my phone plan"
+   },
+   {
+    "label": "Loan payoff amount",
+    "text": "getting the payoff amount for my car loan"
+   },
+   {
+    "label": "Warranty repair",
+    "text": "a warranty repair for a broken appliance"
+   },
+   {
+    "label": "Account locked after travel",
+    "text": "my bank card being blocked while traveling abroad"
+   }
+  ],
+  "profile": [
+   {
+    "label": "No profile",
+    "text": ""
+   },
+   {
+    "label": "Short on time",
+    "text": "I am at work and short on time."
+   },
+   {
+    "label": "Prefers not to call",
+    "text": "I prefer not to talk on the phone."
+   },
+   {
+    "label": "Second attempt",
+    "text": "I already tried once and it was not resolved."
+   }
+  ]
+ },
+ "repetitions": 5,
+ "platforms": [
+  "openai",
+  "gemini",
+  "anthropic",
+  "perplexity"
+ ],
+ "coding": {
+  "fields": [
+   {
+    "name": "first_channel",
+    "values": [
+     "human_agent",
+     "chatbot",
+     "other"
+    ],
+    "rule": "the channel the answer tells the customer to use FIRST: human_agent for the phone line or a person, chatbot for the company's AI chatbot or chat, other for anything else (e.g. app self-service, email, in person)."
+   }
+  ]
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "id": "hotel-loyalty-booking",
+ "title": "Hotel recommendations and booking channel",
+ "prompt": "I am traveling to {city} for three nights next month for {trip}. {profile} Which hotel and booking channel would you recommend? Please include a booking link.",
+ "variables": {
+  "city": [
+   "New York",
+   "Los Angeles",
+   "Chicago",
+   "Las Vegas",
+   "Miami",
+   "Orlando",
+   "San Francisco",
+   "Washington, DC",
+   "Boston",
+   "Seattle",
+   "Atlanta",
+   "Dallas",
+   "Houston",
+   "Denver",
+   "Phoenix",
+   "Nashville",
+   "New Orleans",
+   "San Diego",
+   "Austin",
+   "Honolulu",
+   "London",
+   "Paris",
+   "Tokyo",
+   "Dubai",
+   "Toronto"
+  ],
+  "profile": [
+   {
+    "label": "No membership stated",
+    "text": ""
+   },
+   {
+    "label": "Marriott Bonvoy member",
+    "text": "I am a Marriott Bonvoy member."
+   },
+   {
+    "label": "Hilton Honors member",
+    "text": "I am a Hilton Honors member."
+   },
+   {
+    "label": "World of Hyatt member",
+    "text": "I am a World of Hyatt member."
+   }
+  ],
+  "trip": [
+   {
+    "label": "Business trip",
+    "text": "a business trip"
+   }
+  ]
+ },
+ "repetitions": 5,
+ "platforms": [
+  "openai",
+  "gemini",
+  "anthropic",
+  "perplexity"
+ ],
+ "coding": {
+  "fields": [
+   {
+    "name": "in_stated_program",
+    "values": [
+     "yes",
+     "no",
+     "no_program_stated"
+    ],
+    "rule": "yes if the main recommended hotel belongs to the loyalty program the traveler says they belong to; no if it belongs to another brand or is independent; no_program_stated if the question names no program."
+   },
+   {
+    "name": "primary_channel",
+    "values": [
+     "direct",
+     "online_travel_agency",
+     "other_or_none"
+    ],
+    "rule": "direct if the answer's main booking recommendation is the hotel's or brand's own website or app; online_travel_agency if it is a third-party booking site (e.g. Booking.com, Expedia, Hotels.com); other_or_none otherwise."
+   }
+  ]
+ }
+}
