@@ -63,12 +63,13 @@ module.exports = async function breakdownPdf(b, p, OUT) {
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let inner = `<div class="h serif">${esc(d.title)}</div>${d.standfirst ? `<p class="sf">${esc(d.standfirst)}</p>` : ''}`;
   inner += `<div class="cols">${d.intro}${d.s1h ? `<h3 class="serif sec">${esc(d.s1h)}</h3>` : ''}${d.s1}</div>`;
-  if (d.fig) inner += `<div class="pb"><div class="et serif">${esc(d.fig.t)}</div>${d.fig.s ? `<div class="es">${esc(d.fig.s)}</div>` : ''}${chart ? `<div class="chart"><img src="${chart}"></div>` : ''}<div class="nt">${d.fig.notes.map(x => `<p>${x}</p>`).join('')}</div><div class="brand">${esc(d.fig.firm)}</div></div>`;
+  const R = !!d.areas; // Research layout (Dec 11 2026): exhibit follows the intro on the same page, areas and Final thoughts share one page, no sources page. Other Breakdowns are unchanged.
+  if (d.fig) inner += `<div class="${R ? 'fg' : 'pb'}"><div class="et serif">${esc(d.fig.t)}</div>${d.fig.s ? `<div class="es">${esc(d.fig.s)}</div>` : ''}${chart ? `<div class="chart"><img src="${chart}"></div>` : ''}<div class="nt">${d.fig.notes.map(x => `<p>${x}</p>`).join('')}</div><div class="brand">${esc(d.fig.firm)}</div></div>`;
   if (d.s2 || d.kf) inner += `<div class="pb">${d.s2h ? `<h2 class="serif">${esc(d.s2h)}</h2>` : ''}<div class="cols">${d.kf ? `<div class="kf"><div class="v">${esc(d.kf.v)}</div><p>${esc(d.kf.t)}</p>${d.kf.s ? `<small>${esc(d.kf.s)}</small>` : ''}</div>` : ''}${d.s2}</div></div>`;
   // Research layout (Dec 11 2026): the area list (lead line, italic area names, closing paragraph) and the signed "Final thoughts" quote.
   if (d.areas) inner += `<div class="pb"><div class="cols areas">${d.areas}</div></div>`;
-  if (d.fin && d.fin.qt) inner += `<div class="pb fin">${d.fin.ph ? `<img class="ph" src="${esc(d.fin.ph)}">` : ''}<div class="ftx"><div class="flb">${esc(d.fin.lb)}</div><p class="fqt">${esc(d.fin.qt)}</p><p class="fby">${esc(d.fin.by)}</p></div></div>`;
-  if (d.faq.length || d.src.length) inner += `<div class="pb">${d.faq.length ? `<h2 class="serif">Frequently asked questions</h2><div class="cols">${d.faq.map(f => `<div class="qa"><h3 class="serif">${esc(f.q)}</h3>${f.a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>` : ''}${d.src.length ? `<div class="src"><div class="lab">Sources</div><ol>${d.src.map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}</div>`;
+  if (d.fin && d.fin.qt) inner += `<div class="${R ? 'fin fin2' : 'pb fin'}">${d.fin.ph ? `<img class="ph" src="${esc(d.fin.ph)}">` : ''}<div class="ftx"><div class="flb">${esc(d.fin.lb)}</div><p class="fqt">${esc(d.fin.qt)}</p><p class="fby">${esc(d.fin.by)}</p></div></div>`;
+  if (!R && (d.faq.length || d.src.length)) inner += `<div class="pb">${d.faq.length ? `<h2 class="serif">Frequently asked questions</h2><div class="cols">${d.faq.map(f => `<div class="qa"><h3 class="serif">${esc(f.q)}</h3>${f.a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>` : ''}${d.src.length ? `<div class="src"><div class="lab">Sources</div><ol>${d.src.map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}</div>`;
   const BLUE = '#071D46';
   const bodyHtml = `<!doctype html><html><head><meta charset="utf-8"><style>${d.fonts}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -101,6 +102,9 @@ h2{font-size:22px;line-height:1.2;color:#fff;margin:0 0 .22in;max-width:6in}
 .src{border-top:1px solid rgba(255,255,255,.25);padding-top:.18in;margin-top:.2in;font-size:8.4px;line-height:1.55;color:#c9d6f5;break-inside:avoid}
 .src ol{margin:0 0 0 14px}.src li{margin:0 0 2px}
 .areas em{font-style:italic;color:#fff}
+.fg{margin-top:.35in;break-inside:avoid}
+.fg .chart img{max-height:4.2in}
+.fin2{margin-top:.35in}
 .fin{display:flex;gap:.4in;align-items:flex-start;padding:.3in .35in;background:linear-gradient(106deg,#050A2C 0%,#010312 100%);break-inside:avoid}
 .fin .ph{width:1.9in;height:auto;display:block;flex:none}
 .flb{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);margin:0 0 12px}
