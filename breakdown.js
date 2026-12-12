@@ -51,18 +51,23 @@ module.exports = async function breakdownPdf(b, p, OUT) {
       s2h: bodies[1] ? T('h2', bodies[1]) : '', s2: blocks(bodies[1]),
       fig: fig ? { t: T('.ttl', fig), s: T('.sub', fig), notes: [...fig.querySelectorAll('.notes p')].map(x => esc(x.textContent.replace(/\s+/g, ' ').trim())), firm: T('.firm', fig) || 'City Shift Finance' } : null,
       kf: kf ? { v: T('.v', kf), t: T('.t', kf), s: T('.s', kf) } : null,
+      areas: [...document.querySelectorAll('.csf-col-areas')].map(blocks).join(''),
+      fin: (() => { const f = q('.csf-col-final'); if (!f) return null; const im = q('img.ph', f); return { lb: T('.lb', f) || 'Final thoughts', qt: T('.qt', f), by: T('.by', f), ph: im ? im.currentSrc || im.src : '' }; })(),
       faq: [...document.querySelectorAll('.csf-col-ac .ac-i')].map(i => ({ q: T('.ac-q span', i) || T('.ac-q', i), a: [...i.querySelectorAll('.ac-a p')].map(clean) })),
       src: [...document.querySelectorAll('.csf-col-src li')].map(li => esc(li.textContent.replace(/\s+/g, ' ').replace(/\s*,?\s*(https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}\/\S*/gi, '').trim()))
     };
   });
   if (!d.title) throw new Error('Title not found on the page');
   if (!d.cover) throw new Error('Cover function (CSF PDF Download 1.0.17) not found on the page');
-  if (!d.intro && !d.s1) throw new Error('Body text not found on the page');
+  if (!d.intro && !d.s1 && !d.areas) throw new Error('Body text not found on the page');
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let inner = `<div class="h serif">${esc(d.title)}</div>${d.standfirst ? `<p class="sf">${esc(d.standfirst)}</p>` : ''}`;
   inner += `<div class="cols">${d.intro}${d.s1h ? `<h3 class="serif sec">${esc(d.s1h)}</h3>` : ''}${d.s1}</div>`;
   if (d.fig) inner += `<div class="pb"><div class="et serif">${esc(d.fig.t)}</div>${d.fig.s ? `<div class="es">${esc(d.fig.s)}</div>` : ''}${chart ? `<div class="chart"><img src="${chart}"></div>` : ''}<div class="nt">${d.fig.notes.map(x => `<p>${x}</p>`).join('')}</div><div class="brand">${esc(d.fig.firm)}</div></div>`;
   if (d.s2 || d.kf) inner += `<div class="pb">${d.s2h ? `<h2 class="serif">${esc(d.s2h)}</h2>` : ''}<div class="cols">${d.kf ? `<div class="kf"><div class="v">${esc(d.kf.v)}</div><p>${esc(d.kf.t)}</p>${d.kf.s ? `<small>${esc(d.kf.s)}</small>` : ''}</div>` : ''}${d.s2}</div></div>`;
+  // Research layout (Dec 11 2026): the area list (lead line, italic area names, closing paragraph) and the signed "Final thoughts" quote.
+  if (d.areas) inner += `<div class="pb"><div class="cols areas">${d.areas}</div></div>`;
+  if (d.fin && d.fin.qt) inner += `<div class="pb fin">${d.fin.ph ? `<img class="ph" src="${esc(d.fin.ph)}">` : ''}<div class="ftx"><div class="flb">${esc(d.fin.lb)}</div><p class="fqt">${esc(d.fin.qt)}</p><p class="fby">${esc(d.fin.by)}</p></div></div>`;
   if (d.faq.length || d.src.length) inner += `<div class="pb">${d.faq.length ? `<h2 class="serif">Frequently asked questions</h2><div class="cols">${d.faq.map(f => `<div class="qa"><h3 class="serif">${esc(f.q)}</h3>${f.a.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>` : ''}${d.src.length ? `<div class="src"><div class="lab">Sources</div><ol>${d.src.map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}</div>`;
   const BLUE = '#071D46';
   const bodyHtml = `<!doctype html><html><head><meta charset="utf-8"><style>${d.fonts}
@@ -95,6 +100,12 @@ h2{font-size:22px;line-height:1.2;color:#fff;margin:0 0 .22in;max-width:6in}
 .qa{break-inside:avoid;margin:0 0 10px}.qa h3{margin-top:0}
 .src{border-top:1px solid rgba(255,255,255,.25);padding-top:.18in;margin-top:.2in;font-size:8.4px;line-height:1.55;color:#c9d6f5;break-inside:avoid}
 .src ol{margin:0 0 0 14px}.src li{margin:0 0 2px}
+.areas em{font-style:italic;color:#fff}
+.fin{display:flex;gap:.4in;align-items:flex-start;padding:.3in .35in;background:linear-gradient(106deg,#050A2C 0%,#010312 100%);break-inside:avoid}
+.fin .ph{width:1.9in;height:auto;display:block;flex:none}
+.flb{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);margin:0 0 12px}
+.fqt{font-size:17px;line-height:1.35;font-weight:500;color:#1794DE;margin:0}
+.fby{font-size:9.5px;font-weight:500;color:rgba(255,255,255,.72);margin:16px 0 0}
 </style></head><body>${inner}</body></html>`;
 
   const coverHtml = `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:8.5in 11in;margin:0}*{margin:0;padding:0}html,body{background:${BLUE}}img{display:block;width:8.5in;height:11in}</style></head><body><img src="${d.cover}"></body></html>`;
@@ -103,7 +114,7 @@ h2{font-size:22px;line-height:1.2;color:#fff;margin:0 0 .22in;max-width:6in}
   const coverPdf = await pg.pdf({ width: '8.5in', height: '11in', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } });
   await pg.setContent(bodyHtml, { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready);
   const tag = d.practice ? `<div style="width:100%;height:100%;position:relative;-webkit-print-color-adjust:exact"><div style="position:absolute;top:0;right:.55in;font-family:Helvetica,Arial,sans-serif;font-size:8px;font-weight:700;letter-spacing:.14em;color:#3AADFA;border:1px solid #3AADFA;border-top:none;padding:7px 10px;text-transform:uppercase">${esc(d.practice)}</div></div>` : '<div></div>';
-  const foot = '<div style="width:100%;font-family:Helvetica,Arial,sans-serif;font-size:8px;color:#9fb6ff;padding:0 .9in 0 1.3in;display:flex;justify-content:space-between"><span style="color:#1794DE;font-weight:700">City Shift Finance</span><span class="pageNumber"></span></div>';
+  const foot = '<div style="width:100%;background:#071D46;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Helvetica,Arial,sans-serif;font-size:8px;color:#9fb6ff;padding:0 .9in 0 1.3in;display:flex;justify-content:space-between"><span style="color:#1794DE;font-weight:700">City Shift Finance</span><span class="pageNumber"></span></div>';
   const bodyPdf = await pg.pdf({ width: '8.5in', height: '11in', printBackground: true, margin: { top: '1.05in', bottom: '0.8in', left: '1.3in', right: '0.9in' }, displayHeaderFooter: true, headerTemplate: tag, footerTemplate: foot });
   let tagBox = null;
   if (d.practice) { await pg.setContent(`<html><body style="margin:0;width:816px">${tag}</body></html>`); tagBox = await pg.evaluate(() => { const e = document.body.querySelector('div > div'); const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }); }
